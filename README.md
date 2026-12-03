@@ -202,7 +202,13 @@ The images are production builds, run as non-root users, and use health checks a
 
 Before public production use, provide TLS ingress (`APP_ORIGIN=https://...`, `SECURE_COOKIES=true`), an identity provider/MFA instead of the single-admin password, secret management and rotation, backups/PITR with tested restores, multi-broker Kafka replication, broker TLS/SASL and ACLs, network segmentation, database TLS and capacity tuning, alert routing, and retention policies for outbox/inbox/audit data. Kafka remains internal; Redis, databases, worker ports, the app, and observability endpoints are bound to loopback for local development and are not exposed on external interfaces by the default Compose setup.
 
-For a public demo, set `SHOW_DEMO_PASSWORD=true` to display `ADMIN_PASSWORD` on the sign-in screen with a "Fill in" button. Use a simple demo password (at least 12 characters, e.g. `NexusFlowDemo`) and never enable this on a deployment holding real data or live Stripe keys.
+For a public demo on a host that runs only the web app (such as Vercel), set `DEMO_MODE=true`. The app then:
+
+- shows `ADMIN_PASSWORD` on the sign-in screen with a "Fill in" button (also available alone via `SHOW_DEMO_PASSWORD=true`);
+- backfills 24 hours of simulated orders (about one a minute) and keeps generating them while the dashboard is open, pruning generated orders after 3 days;
+- moves visitor-created, refunded and retried orders through the saga in place of the Kafka workers, and reports simulated inventory and worker health.
+
+Demo mode needs only `DATABASE_URL` (order schema migrated) and `REDIS_URL`. Use a simple demo password of at least 12 characters (e.g. `NexusFlowDemo`), and never enable it on a deployment holding real data or live Stripe keys.
 
 The PostgreSQL bootstrap account is separate from the application role. Application roles are database owners for migrations but are not superusers; larger deployments should split migration ownership from restricted runtime grants. Redis is authenticated and configured for AOF persistence, while PostgreSQL remains the source of truth.
 

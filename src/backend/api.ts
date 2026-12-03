@@ -57,7 +57,8 @@ export async function handle(request: Request) {
           return json({
             authenticated: authenticated(request),
             // Public demo deployments opt in to showing the sign-in password.
-            ...(process.env.SHOW_DEMO_PASSWORD === "true"
+            ...(process.env.SHOW_DEMO_PASSWORD === "true" ||
+            process.env.DEMO_MODE === "true"
               ? { demoPassword: required("ADMIN_PASSWORD") }
               : {}),
           });

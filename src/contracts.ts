@@ -51,6 +51,7 @@ export type Snapshot = {
   faultInjection: boolean;
   inventoryAvailable: boolean;
   publishableKey: string;
+  demo?: boolean;
   time: number;
 };
 export const money = (n: number) =>

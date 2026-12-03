@@ -448,7 +448,9 @@ export default function Dashboard({
             </div>
             <p>PostgreSQL · Kafka · Redis</p>
             <div className="env-foot">
-              <span>docker-services</span>
+              <span>
+                {state.demo ? "simulated demo traffic" : "docker-services"}
+              </span>
               <Radio size={13} />
             </div>
           </div>
@@ -988,7 +990,7 @@ export default function Dashboard({
                   title="Declined payments"
                   value={String(
                     state.orders.filter((o) =>
-                      o.events.some((e) => e.name === "PaymentDeclined"),
+                      o.events.some((e) => e.name === "PaymentFailed"),
                     ).length,
                   )}
                   icon={<TriangleAlert size={17} />}
@@ -1005,7 +1007,7 @@ export default function Dashboard({
                 </div>
                 {table(
                   state.orders.filter((o) =>
-                    o.events.some((e) => e.service === "payment-service"),
+                    o.events.some((e) => e.service === "payment"),
                   ),
                 )}
               </section>

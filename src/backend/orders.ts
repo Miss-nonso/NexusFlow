@@ -6,7 +6,7 @@ import { HttpError } from "./auth";
 import { internal } from "./internal";
 import { redis } from "./redis";
 import { currentTrace } from "./telemetry";
-import { catalog, demoMode, demoStock, demoTick } from "./demo";
+import { demoMode, demoStock, demoTick } from "./demo";
 export const orderInput = z
   .object({
     customer: z.string().trim().min(1).max(120),
@@ -71,7 +71,7 @@ export async function createOrder(input: unknown, key: string) {
     return { id: existing.id, replayed: true };
   }
   const stock = demoMode()
-    ? catalog
+    ? await demoStock()
     : ((await internal("inventory", "/inventory")) as {
         sku: string;
         price: number;
@@ -221,7 +221,9 @@ export async function snapshot(hours = 1) {
       `WITH buckets AS (SELECT generate_series(0,47) AS n) SELECT n,(SELECT count(*)::int FROM orders WHERE created_at>=now()-($1*interval '1 hour')+(n*$1*interval '1 hour'/48) AND created_at<now()-($1*interval '1 hour')+((n+1)*$1*interval '1 hour'/48)) AS value FROM buckets ORDER BY n`,
       [hours],
     ),
-    demo ? null : internal("inventory", "/inventory").catch(() => null),
+    (demo ? demoStock() : internal("inventory", "/inventory")).catch(
+      () => null,
+    ),
     redis()
       .mget(
         "heartbeat:order",
@@ -238,15 +240,14 @@ export async function snapshot(hours = 1) {
         demo || (!!heartbeats[i] && Date.now() - Number(heartbeats[i]) < 30000),
     }),
   );
-  const demoInventory = demo ? demoStock(orders.rows) : null;
   return {
     orders: orders.rows.map(presentOrder),
-    stock: demoInventory || stock || [],
+    stock: stock || [],
     demo,
     totals: totals.rows[0],
     series: buckets.rows.map((r) => r.value),
     services,
-    inventoryAvailable: demo || stock !== null,
+    inventoryAvailable: stock !== null,
     provider: process.env.PAYMENT_PROVIDER || "mock",
     faultInjection: process.env.ALLOW_FAULT_INJECTION === "true",
     publishableKey: process.env.STRIPE_PUBLISHABLE_KEY || "",

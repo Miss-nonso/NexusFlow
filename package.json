@@ -10,6 +10,7 @@
     "start": "next start --hostname 0.0.0.0",
     "worker": "tsx src/backend/worker.ts",
     "migrate": "tsx src/backend/migrate-cli.ts",
+    "seed": "tsx src/backend/seed-cli.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
     "test:integration": "node --import tsx --test --test-concurrency=1 tests/integration/*.test.ts",

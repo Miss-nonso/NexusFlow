@@ -54,7 +54,13 @@ export async function handle(request: Request) {
           );
         }
         if (path === "auth/session" && request.method === "GET")
-          return json({ authenticated: authenticated(request) });
+          return json({
+            authenticated: authenticated(request),
+            // Public demo deployments opt in to showing the sign-in password.
+            ...(process.env.SHOW_DEMO_PASSWORD === "true"
+              ? { demoPassword: required("ADMIN_PASSWORD") }
+              : {}),
+          });
         if (path === "auth/login" && request.method === "POST") {
           if (!isAllowedOrigin(request))
             throw new HttpError(403, "Request origin is not allowed");
@@ -85,7 +91,10 @@ export async function handle(request: Request) {
               "Login rate limiter unavailable",
             );
             return json(
-              { error: "Sign-in is temporarily unavailable: rate limiter service failed" },
+              {
+                error:
+                  "Sign-in is temporarily unavailable: rate limiter service failed",
+              },
               503,
             );
           }

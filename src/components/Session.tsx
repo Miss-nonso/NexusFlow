@@ -7,10 +7,14 @@ export default function Session() {
   const [auth, setAuth] = useState<boolean | null>(null),
     [password, setPassword] = useState(""),
     [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [demoPassword, setDemoPassword] = useState("");
   useEffect(() => {
     api("auth/session")
-      .then((r) => setAuth(r.authenticated))
+      .then((r) => {
+        setAuth(r.authenticated);
+        if (typeof r.demoPassword === "string") setDemoPassword(r.demoPassword);
+      })
       .catch(() => {
         setAuth(false);
         setError("Unable to connect to the server");
@@ -58,6 +62,19 @@ export default function Session() {
         <span className="eyebrow">OPERATIONS CONTROL PLANE</span>
         <h1>Welcome back.</h1>
         <p>Sign in to manage orders, inventory, and payments.</p>
+        {demoPassword && (
+          <div className="demo-credentials">
+            <span>Demo password</span>
+            <code>{demoPassword}</code>
+            <button
+              type="button"
+              className="button"
+              onClick={() => setPassword(demoPassword)}
+            >
+              Fill in
+            </button>
+          </div>
+        )}
         <label className="field-label" htmlFor="password">
           Admin password
         </label>
@@ -84,9 +101,11 @@ export default function Session() {
           {busy ? "Signing in…" : "Sign in"}
           <ShieldCheck size={15} />
         </button>
-        <p className="modal-foot">
-          Use ADMIN_PASSWORD from your deployment environment.
-        </p>
+        {!demoPassword && (
+          <p className="modal-foot">
+            Use ADMIN_PASSWORD from your deployment environment.
+          </p>
+        )}
       </form>
     </div>
   );

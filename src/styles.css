@@ -1828,3 +1828,23 @@ pre {
     font-size: 25px;
   }
 }
+.demo-credentials {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 10px 12px;
+  border: 1px dashed #3d4a35;
+  border-radius: 6px;
+  background: #151b14;
+  font-size: 12px;
+  color: #a7b4bf;
+}
+.demo-credentials code {
+  flex: 1;
+  color: var(--green);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 13px;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
